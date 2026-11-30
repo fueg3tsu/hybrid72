@@ -18,7 +18,7 @@ form.addEventListener('submit', (e) => {
         `Контакт для связи: ${phone}`
     ].join('\n');
 
-    const tgUrl = `https://t.me{encodeURIComponent(message)}`;
+    const tgUrl = `https://t.me/RUS16066?text=${encodeURIComponent(message)}`;
 
     statusBox.className = 'form-status success';
     statusBox.innerHTML = `Заявка сформирована! Если окно Telegram не открылось автоматически, <a href="${tgUrl}" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline; font-weight: 600;">нажмите сюда для отправки мастеру</a>.`;
