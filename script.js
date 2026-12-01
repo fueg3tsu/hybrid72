@@ -2,27 +2,45 @@ const form = document.getElementById('leadForm');
 const statusBox = document.getElementById('formStatus');
 const submitBtn = document.getElementById('submitBtn');
 
-form.addEventListener('submit', (e) => {
-    e.preventDefault();
+const WORKER_URL = 'https://' + 'hybrid72-leads.fugetsu671.workers.dev';
 
-    const car = document.getElementById('car').value.trim();
-    const symptoms = document.getElementById('symptoms').value.trim();
-    const errors = document.getElementById('errors').value.trim() || 'Не указаны';
-    const phone = document.getElementById('phone').value.trim();
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
 
-    const message = [
-        'Заявка с сайта HYBRID 72:',
-        `Авто: ${car}`,
-        `Симптомы: ${symptoms}`,
-        `Ошибки: ${errors}`,
-        `Контакт для связи: ${phone}`
-    ].join('\n');
+  const car = document.getElementById('car').value.trim();
+  const symptoms = document.getElementById('symptoms').value.trim();
+  const errors = document.getElementById('errors').value.trim() || 'Не указаны';
+  const phone = document.getElementById('phone').value.trim();
 
-    const tgUrl = `https://t.me/RUS16066?text=${encodeURIComponent(message)}`;
+  submitBtn.disabled = true;
+  statusBox.className = 'form-status';
+  statusBox.textContent = 'Отправляем заявку мастеру...';
 
-    statusBox.className = 'form-status success';
-    statusBox.innerHTML = `Заявка сформирована! Если окно Telegram не открылось автоматически, <a href="${tgUrl}" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline; font-weight: 600;">нажмите сюда для отправки мастеру</a>.`;
+  try {
+    const response = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        auto: car,
+        symptoms: symptoms,
+        errors: errors,
+        contact: phone
+      })
+    });
 
-    window.open(tgUrl, '_blank', 'noopener');
-    form.reset();
+    const result = await response.json();
+
+    if (response.ok && result.ok) {
+      statusBox.className = 'form-status success';
+      statusBox.textContent = `Заявка №${result.id} принята! Мастер скоро свяжется с вами.`;
+      form.reset();
+    } else {
+      throw new Error(result.error || 'Ошибка сервера');
+    }
+  } catch (err) {
+    statusBox.className = 'form-status error';
+    statusBox.textContent = 'Не удалось отправить заявку. Позвоните нам по телефону +7 (909) 180-92-22.';
+  } finally {
+    submitBtn.disabled = false;
+  }
 });
