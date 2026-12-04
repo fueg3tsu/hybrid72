@@ -97,13 +97,14 @@ body {
   color: var(--text-main);
   text-decoration: none;
   font-weight: 600;
-  font-size: 15px;
-  padding: 8px 14px;
+  font-size: 13px;
+  padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
   transition:
     border-color 0.2s,
     background 0.2s;
+    white-space: nowrap;
 }
 .header-phone:hover {
   border-color: var(--accent);
